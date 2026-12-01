@@ -78,7 +78,9 @@ NixOS では `install.sh` を使いません（Linux と判定して standalone 
 | `homeConfigurations.linux-headless` | NixOS 以外の Linux サーバー | Home Manager (standalone) |
 | `nixosConfigurations.nixos` | NixOS | NixOS modules + Home Manager |
 
-主なツール（全環境共通）: Nushell・Starship・Zellij・Helix・Yazi・lazygit・gh・devbox・direnv（nix-direnv）・ripgrep・fd・bat・eza・fzf・Claude Code・Codex など。macOS では加えて Ghostty・Karabiner-Elements・Raycast・Antigravity CLI（`agy`）を入れます。
+主なツール（全環境共通）: Nushell・Starship・Zellij・Helix・Yazi・lazygit・gh・devbox・direnv（nix-direnv）・ripgrep・fd・bat・eza・fzf・Claude Code・Codex・Paseo CLI など。macOS では加えて Ghostty・Karabiner-Elements・Raycast・Antigravity CLI（`agy`）を入れます。
+
+[Paseo](https://paseo.sh/docs) の CLI／デーモンは公式 Nix Flake から導入します。`nix-apply` 後に `paseo` で起動し、初回の接続設定を進めてください。Paseo 自体と専用の nixpkgs は `flake.lock` で固定し、`nix-update` で更新します。
 
 Zellij の操作キーは macOS では Alt、Linux では Zellij 標準の Ctrl 配置です。Linux では `Ctrl+p` → `r` / `d` でペインを左右 / 上下に分割、`Ctrl+p` → `h/j/k/l` でフォーカス移動、`Ctrl+t` → `n` でタブ作成、`Ctrl+n` でリサイズモード、`Ctrl+h` でペイン移動モード、`Ctrl+o` → `d` でデタッチ、`Ctrl+q` で終了します。`Esc` で通常操作に戻り、`Ctrl+g` で Zellij のキー操作をロック・解除できます。Linux 単体では標準の `Alt+n`（ペイン作成）なども使えます。Mac の Zellij 内から SSH する場合は、外側の Mac が Alt を処理し、接続先の Linux は Ctrl で操作します。
 
@@ -98,7 +100,7 @@ Zellij 0.45 以降の自動的な nested session への入力切り替えは `ne
 
 - **未追跡のファイル**: Nix flake は Git に登録されていないファイルを無視します。`nix-apply` は未追跡のファイルがあると `git add` するか聞きます
 - **Linux（NixOS 以外）**: Home Manager のプロファイルを引数で渡します。省略すると `linux-headless` になるため、**GUI のマシンでは毎回 `nix-apply linux-gui` / `nix-update linux-gui` と指定してください**（忘れると Ghostty などの GUI 向け設定が外れます）
-- **GitHub の利用制限**: `nix-update` は `gh auth token` のトークンを Nix に渡して、GitHub API の利用回数制限（認証なしだと 1 時間 60 回）を避けます。トークンはファイルに保存しません
+- **GitHub の利用制限**: Nushell 起動時と `nix-update` 実行時に `gh auth token` のトークンを環境変数 `NIX_CONFIG` 経由で Nix に渡して、GitHub API の利用回数制限（認証なしだと 1 時間 60 回）を避けます。Devbox・direnv にも引き継がれます。トークンを設定ファイルに書き込む必要はありません
 - **Linux の Codex**: 公式のビルド済みパッケージを Home Manager で導入し、Rust のソースビルドを避けます。`nix-apply` は `packages/codex-binary/source.json` の固定版を適用し、`nix-update` は llm-agents の固定バージョンに合わせて配布物を取得・SHA-256 を更新してから適用します。Mac での `nix-update` でも Linux 用の情報を同期します。更新に失敗すると適用せず停止します。`flake.lock` と変更された `source.json` は一緒にコミットしてください。共有 Nix のキャッシュ設定変更や、Codex 用の手動 `nix copy` は不要です
 - **Mac App Store のアプリ**: `masApps` に追加したアプリも `nix-apply` で入ります（途中でパスワードを聞かれます。理由は [docs/architecture.md の bootstrap](docs/architecture.md#bootstrap)）。アプリ ID は `nix run nixpkgs#mas -- search <名前>` で調べられます
 
@@ -131,6 +133,8 @@ nix flake update nixpkgs    # 特定の input だけ更新
 ```
 
 macOS では Raycast で `devbox: <言語>` を実行すると、このコマンドがクリップボードにコピーされます（Script Command の登録が必要。[macOS の初回だけ必要な作業](#クイックスタート) を参照）。
+
+`api.github.com` の取得で HTTP 403（`API rate limit exceeded`）になる場合は、`gh auth status` で認証を確認してください。未認証なら `gh auth login --hostname github.com` を実行します。既存の Nushell には `load-env (github-nix-config)` で認証を反映してから `devbox generate direnv` を再実行できます。
 
 plugin の中身と運用ルールは [docs/architecture.md の開発環境](docs/architecture.md#開発環境) を参照してください。
 

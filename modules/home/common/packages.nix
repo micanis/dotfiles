@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
   home.packages = with pkgs; [
     devbox
@@ -19,5 +19,6 @@
     yq-go
     marksman
     taplo
+    inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }

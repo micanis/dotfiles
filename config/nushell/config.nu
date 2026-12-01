@@ -4,6 +4,9 @@
 source ~/.config/nushell/scripts/aliases.nu
 source ~/.config/nushell/scripts/functions.nu
 
+# Devbox and direnv inherit this too, so their Nix fetches use GitHub auth.
+load-env (github-nix-config)
+
 # Starship, zoxide, and direnv are initialized by Home Manager after this file.
 
 $env.config = {

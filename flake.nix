@@ -16,6 +16,9 @@
 
     # AI coding agents (Claude Code, Codex, Antigravity CLI) packaged outside nixpkgs.
     llm-agents.url = "git+https://github.com/numtide/llm-agents.nix.git?shallow=1";
+
+    # Keep Paseo's own nixpkgs pin: its npm dependency hash depends on it.
+    paseo.url = "github:getpaseo/paseo";
   };
 
   outputs =
