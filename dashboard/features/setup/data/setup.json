@@ -1,0 +1,15 @@
+{
+  "darwin": {
+    "command": "curl -fsSL https://raw.githubusercontent.com/micanis/dotfiles/main/bootstrap/install.sh | sh"
+  },
+  "linux-gui": {
+    "command": "curl -fsSL https://raw.githubusercontent.com/micanis/dotfiles/main/bootstrap/install.sh | sh -s -- linux-gui"
+  },
+  "linux-headless": {
+    "command": "curl -fsSL https://raw.githubusercontent.com/micanis/dotfiles/main/bootstrap/install.sh | sh -s -- linux-headless"
+  },
+  "nixos": {
+    "command": null,
+    "note": "NixOS はハードウェア設定が必要なため、curl での一括導入には未対応です。"
+  }
+}

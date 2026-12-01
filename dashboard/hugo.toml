@@ -1,0 +1,43 @@
+baseURL = 'http://localhost:1313/'
+locale = 'ja-JP'
+defaultContentLanguage = 'ja'
+title = 'Dotfiles Atlas'
+disableKinds = ['taxonomy', 'term', 'RSS', 'sitemap']
+noJSConfigInAssets = true
+
+[params]
+repository = 'https://github.com/micanis/dotfiles'
+
+# Feature templates, styles and behavior live together. Mount them into Hugo's
+# virtual filesystem; no npm packages or external Hugo modules are needed.
+[[module.mounts]]
+source = 'layouts'
+target = 'layouts'
+[[module.mounts]]
+source = 'assets'
+target = 'assets'
+[[module.mounts]]
+source = '.tools/icons'
+target = 'assets/icons'
+[[module.mounts]]
+source = 'data'
+target = 'data'
+[[module.mounts]]
+source = 'features/inventory/data'
+target = 'data'
+[[module.mounts]]
+source = 'features/packages/templates'
+target = 'layouts/partials/features/packages'
+[[module.mounts]]
+source = 'features/packages/assets'
+target = 'assets/features/packages'
+
+[[module.mounts]]
+source = 'features/setup/templates'
+target = 'layouts/partials/features/setup'
+[[module.mounts]]
+source = 'features/setup/assets'
+target = 'assets/features/setup'
+[[module.mounts]]
+source = 'features/setup/data'
+target = 'data'

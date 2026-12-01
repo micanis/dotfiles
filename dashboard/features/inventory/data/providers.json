@@ -1,0 +1,12 @@
+{
+  "nixpkgs": "nixpkgs",
+  "llm-agents": "llm-agents",
+  "paseo": "Paseo flake",
+  "official-binary": "公式バイナリ",
+  "homebrew": "Brew Cask",
+  "app-store": "App Store",
+  "local": "ローカル定義",
+  "generated": "Nix 生成・その他",
+  "home-manager": "Home Manager",
+  "nix-darwin": "nix-darwin"
+}

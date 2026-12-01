@@ -1,0 +1,8 @@
+{{- $name := . -}}
+{{- with resources.Get (printf "icons/%s.svg" $name) -}}
+  {{- $svg := .Content | replaceRE `class="[^"]*"` `class="size-4 shrink-0"` -}}
+  {{- $attributes := printf `<svg data-icon="%s" aria-hidden="true" focusable="false"` $name -}}
+  {{- replace $svg "<svg" $attributes | safeHTML -}}
+{{- else -}}
+  {{- errorf "Missing Lucide SVG %q; run make setup" $name -}}
+{{- end -}}

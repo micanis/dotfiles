@@ -1,0 +1,16 @@
+{{- $values := slice -}}
+{{- $supported := false -}}
+{{- range . -}}
+  {{- if eq .installation.manager "Nix" -}}{{- $supported = true -}}{{- end -}}
+  {{- with .installation.size -}}
+    {{- if eq .status "available" -}}{{- $values = $values | append .closureBytes -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $minimum := 0 -}}
+{{- $maximum := 0 -}}
+{{- if gt (len $values) 0 -}}
+  {{- $ordered := sort $values -}}
+  {{- $minimum = index $ordered 0 -}}
+  {{- $maximum = index $ordered (sub (len $ordered) 1) -}}
+{{- end -}}
+{{- return (dict "known" (len $values) "total" (len .) "supported" $supported "minBytes" $minimum "maxBytes" $maximum) -}}

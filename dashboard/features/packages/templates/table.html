@@ -1,0 +1,59 @@
+{{ $profiles := .inventory.profiles }}
+{{ $providers := .providers }}
+{{ $short := dict "darwin" "Mac" "linux-gui" "GUI" "linux-headless" "HL" "nixos" "Nix" }}
+{{ $maxSize := 1 }}
+{{ range .rows }}{{ if and (gt .size.known 0) (gt (float .size.maxBytes) (float $maxSize)) }}{{ $maxSize = .size.maxBytes }}{{ end }}{{ end }}
+<div id="package-table" class="min-h-0 flex-1 overflow-auto border-t border-base-content" tabindex="0" role="region" aria-label="パッケージ一覧">
+  <table class="table table-sm w-full table-fixed">
+    <caption class="sr-only">パッケージの導入元・バージョン・依存込みの容量目安・対象環境</caption>
+    <thead class="sticky top-0 z-20 bg-base-100 text-xs">
+      <tr class="border-base-300">
+        <th scope="col" aria-sort="none" class="w-[46%] px-3 py-0 align-bottom md:w-[24%]">{{ partial "features/packages/sort-heading.html" (dict "key" "name" "label" "パッケージ") }}</th>
+        <th scope="col" aria-sort="none" class="hidden w-[15%] py-0 align-bottom md:table-cell">{{ partial "features/packages/sort-heading.html" (dict "key" "provider" "label" "導入元") }}</th>
+        <th scope="col" aria-sort="none" class="hidden w-[11%] py-0 align-bottom md:table-cell">{{ partial "features/packages/sort-heading.html" (dict "key" "version" "label" "バージョン") }}</th>
+        <th scope="col" aria-sort="none" class="hidden w-[20%] py-0 align-bottom md:table-cell" title="依存込みの容量目安。範囲は最大値で並べ替えます。">{{ partial "features/packages/sort-heading.html" (dict "key" "size" "label" "容量目安") }}</th>
+        <th scope="col" aria-sort="none" class="px-3 py-0 align-bottom">
+          {{ partial "features/packages/sort-heading.html" (dict "key" "environment" "label" "対象環境") }}
+          <div class="grid grid-cols-4 pb-1.5 text-center text-[11px] font-normal text-base-content/60" aria-hidden="true">
+            {{ range $profiles }}<span class="truncate"><span class="md:hidden">{{ index $short .id | default .label }}</span><span class="hidden md:inline">{{ .label }}</span></span>{{ end }}
+          </div>
+        </th>
+      </tr>
+    </thead>
+    <tbody id="package-rows">
+      {{ range .rows }}
+        {{ $row := . }}
+        <tr {{ if or .historical (not .selectedProfiles) }}hidden{{ end }} class="border-base-200 hover:bg-base-200/40 focus-within:bg-base-200/40" data-row="{{ .key }}" data-package="{{ .packageId }}" data-provider="{{ .provider }}" data-version="{{ .version }}" data-size="{{ if gt .size.known 0 }}{{ printf "%.0f" (float .size.maxBytes) }}{{ end }}">
+          <th scope="row" class="px-3 py-2 text-left align-top font-normal md:align-middle">
+            <button type="button" class="package-detail block w-full rounded-none text-left font-mono text-sm font-semibold break-words hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+              data-row="{{ .key }}" aria-label="{{ .name }} / {{ index $providers .provider }} の詳細">{{ .name }}</button>
+            {{ if or .changedProfiles .duplicateProfiles }}
+            <div class="mt-1 flex flex-wrap gap-1">
+              {{ if .changedProfiles }}<span class="badge badge-xs badge-outline rounded-none">{{ if .historical }}削除{{ else }}変更{{ end }}</span>{{ end }}
+              {{ if .duplicateProfiles }}<span class="badge badge-xs badge-warning badge-outline rounded-none">重複候補</span>{{ end }}
+            </div>
+            {{ end }}
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">
+              {{ partial "features/packages/source-badge.html" (dict "label" (index $providers .provider) "provider" .provider) }}
+              {{ with .version }}<span class="font-mono text-xs break-all text-base-content/60">{{ . }}</span>{{ end }}
+            </div>
+            {{ if gt .size.known 0 }}<div class="mt-1 text-xs text-base-content/70 md:hidden">依存込み {{ partial "features/packages/size.html" .size }}</div>{{ end }}
+          </th>
+          <td class="hidden md:table-cell">{{ partial "features/packages/source-badge.html" (dict "label" (index $providers .provider) "provider" .provider) }}</td>
+          <td class="hidden font-mono text-xs break-all text-base-content/60 md:table-cell">{{ .version | default "—" }}</td>
+          <td class="hidden text-sm md:table-cell">
+            {{- if gt .size.known 0 -}}
+            <div class="flex items-center gap-3">
+              <progress class="progress h-1.5 min-w-0 flex-1 rounded-none text-base-content/40" value="{{ printf "%.0f" (float .size.maxBytes) }}" max="{{ printf "%.0f" (float $maxSize) }}" aria-hidden="true"></progress>
+              <span class="shrink-0 text-right">{{ partial "features/packages/size.html" .size }}</span>
+            </div>
+            {{- else -}}
+            {{ partial "features/packages/size.html" .size }}
+            {{- end -}}
+          </td>
+          <td class="px-3 py-1 align-top md:align-middle">{{ partial "features/packages/environment-tags.html" (dict "row" $row "profiles" $profiles) }}</td>
+        </tr>
+      {{ end }}
+    </tbody>
+  </table>
+</div>

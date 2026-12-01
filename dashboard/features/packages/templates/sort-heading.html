@@ -1,0 +1,6 @@
+<button type="button" disabled data-sort="{{ .key }}"
+  class="flex w-full items-center gap-2 rounded-none py-2 text-left hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+  aria-label="{{ .label }}で並べ替え">
+  <span data-sort-label>{{ .label }}</span>
+  <span data-sort-indicator class="text-base-content/40" aria-hidden="true">↕</span>
+</button>

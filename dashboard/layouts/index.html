@@ -1,0 +1,8 @@
+{{ define "main" }}
+  {{ $rows := partialCached "features/packages/rows.html" hugo.Data.inventory }}
+  {{ partial "features/packages/index.html" (dict "inventory" hugo.Data.inventory "providers" hugo.Data.providers "rows" $rows) }}
+{{ end }}
+
+{{ define "overlays" }}
+  {{ partial "features/packages/detail.html" . }}
+{{ end }}

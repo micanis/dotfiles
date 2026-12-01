@@ -1,0 +1,25 @@
+{{ $inventory := hugo.Data.inventory }}
+<footer class="shrink-0 text-xs leading-relaxed text-base-content/60">
+  <details class="mb-2 lg:hidden">
+    <summary class="cursor-pointer">一括インストール</summary>
+    <div class="mt-2">{{ partial "features/setup/commands.html" hugo.Data.inventory }}</div>
+  </details>
+  <details>
+    <summary class="cursor-pointer">データ情報</summary>
+    <div class="mt-2 space-y-1">
+      <p>設定上のパッケージ一覧です。実機への適用状態は未確認です。</p>
+      <p>生成日時 <time datetime="{{ $inventory.generatedAt }}">{{ $inventory.generatedAt }}</time> ·
+        <a class="link font-mono" href="{{ .Site.Params.repository }}/commit/{{ $inventory.revision }}">{{ substr $inventory.revision 0 7 }}</a>{{ if $inventory.dirty }} + local{{ end }}
+      </p>
+      <p>一覧への掲載対象: Home Manager / システムのパッケージ一覧・Cask・App Store。依存パッケージ全件の列挙、Devbox、Homebrew Formula は対象外。</p>
+      <p>初期表示は自分で選んだものです。パッケージ一覧への直接追加、またはローカルの enable 設定とパッケージの一致を根拠に分類します。判定できないものは「すべて表示」で確認できます。</p>
+      {{ with $inventory.analysis.baseline }}{{ if .available }}<p>変更の比較元 <a class="link font-mono" href="{{ $.Site.Params.repository }}/commit/{{ .revision }}">{{ substr .revision 0 7 }}</a></p>{{ end }}{{ end }}
+      <p>重複候補は同じ環境・同じ名前で異なる実体がある場合です。意図的な併用や出力違いも含みます。</p>
+      <p>容量は Nix の主出力と依存を含む NAR サイズの目安です。共有依存を含むため、合計や削除時に空く容量とは異なります。範囲は環境・出力ごとの差で、一部のみ取得できた場合は「一部」と表示します。</p>
+      {{ with resources.Get "icons/LICENSE" }}
+        {{ $license := resources.Copy "licenses/lucide.txt" . }}
+        <a class="link" href="{{ $license.RelPermalink }}">Lucide / ISC</a>
+      {{ end }}
+    </div>
+  </details>
+</footer>

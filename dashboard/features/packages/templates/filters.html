@@ -1,0 +1,56 @@
+{{- /* daisyUI glass, strengthened: more blur and saturation behind a frosted white
+      sheet, a bright inner edge and a deep shadow so it floats over the list. */ -}}
+<aside id="package-sidebar" hidden class="glass absolute inset-y-0 left-0 z-30 w-72 max-w-full overflow-y-auto rounded-none border border-white/70 bg-white/40 p-4 shadow-2xl shadow-base-content/25 ring-1 ring-base-content/5 backdrop-blur-[20px] backdrop-saturate-[1.8] [--glass-opacity:70%] [--glass-reflect-opacity:12%]" aria-label="パッケージの絞り込み">
+<div class="flex flex-wrap gap-2 pb-3 lg:flex-col lg:gap-5 lg:pb-0">
+  <label class="input w-full min-w-0 rounded-none bg-base-100/60">
+    {{ partial "shared/icon.html" "search" }}
+    <input id="search" type="search" placeholder="名前・説明で検索" aria-label="パッケージ名・説明で検索">
+    <kbd class="kbd kbd-sm rounded-none">/</kbd>
+  </label>
+  <nav class="hidden lg:block" aria-label="表示対象">
+    <h2 class="mb-2 text-xs font-semibold text-base-content/60">表示対象</h2>
+    <ul class="menu w-full gap-0.5 p-0">
+      {{ range partial "features/packages/views.html" . }}
+      <li><button type="button" disabled data-filter="comparison" data-value="{{ .value }}" aria-pressed="{{ eq .value "selected" }}"
+        class="flex w-full justify-between rounded-none px-3 py-2 text-left text-sm aria-pressed:bg-neutral/90 aria-pressed:font-semibold aria-pressed:text-neutral-content">{{ .label }}<span data-view-count="{{ .value }}" class="font-mono text-xs opacity-60" aria-hidden="true"></span></button></li>
+      {{ end }}
+    </ul>
+  </nav>
+  <label class="min-w-36 flex-1 lg:flex-none">
+    <span class="sr-only lg:mb-2 lg:block lg:not-sr-only lg:text-xs lg:font-semibold lg:text-base-content/60">導入元</span>
+    <select id="provider" class="select w-full rounded-none bg-base-100/60">
+      <option value="all">すべての導入元</option>
+      {{ range $key, $label := .providers }}<option value="{{ $key }}">{{ $label }}</option>{{ end }}
+    </select>
+  </label>
+  <label class="min-w-36 flex-1 lg:flex-none">
+    <span class="sr-only lg:mb-2 lg:block lg:not-sr-only lg:text-xs lg:font-semibold lg:text-base-content/60">環境</span>
+    <select id="environment" class="select w-full rounded-none bg-base-100/60">
+      <option value="all">すべての環境</option>
+      {{ range .inventory.profiles }}<option value="{{ .id }}">{{ .label }}</option>{{ end }}
+    </select>
+  </label>
+  <label class="min-w-36 flex-1 lg:hidden">
+    <span class="sr-only">表示対象</span>
+    <select id="comparison" class="select w-full rounded-none bg-base-100/60">
+      {{ range partial "features/packages/views.html" . }}<option value="{{ .value }}">{{ .label }}</option>{{ end }}
+    </select>
+  </label>
+  <div class="flex min-w-36 flex-1 gap-1 md:hidden">
+    <label class="min-w-0 flex-1">
+      <span class="sr-only">並び順</span>
+      <select id="sort-key" class="select w-full rounded-none bg-base-100/60" disabled>
+        <option value="name">名前</option>
+        <option value="provider">導入元</option>
+        <option value="version">バージョン</option>
+        <option value="size">容量目安</option>
+        <option value="environment">対象環境</option>
+      </select>
+    </label>
+    <button id="sort-direction" type="button" disabled class="btn btn-square h-10 w-10 rounded-none" aria-label="降順に切り替え"><span aria-hidden="true">↑</span></button>
+  </div>
+</div>
+  <div class="hidden border-t border-base-content/10 pt-4 lg:mt-5 lg:block">
+    {{ partial "features/setup/commands.html" .inventory }}
+  </div>
+</aside>

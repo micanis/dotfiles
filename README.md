@@ -188,6 +188,8 @@ nix build .#homeConfigurations.linux-headless.activationPackage --dry-run
 
 ## ドキュメント
 
+[Dotfiles Atlas](dashboard/README.md) は、4構成のパッケージと導入経路を比較する Hugo + daisyUI のダッシュボードです。Node.js 不要で、Tailwind CSS standalone CLI を使います。ローカルでの起動方法と GitHub Pages の設定は、ダッシュボードの README を参照してください。
+
 | ドキュメント | 内容 |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | 設計方針、責務の分担、構成の組み立て方、各ディレクトリのルール、開発環境（devbox plugin） |

@@ -1,0 +1,71 @@
+name: Dotfiles dashboard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_BASEURL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Devbox environment
+        uses: jetify-com/devbox-install-action@v0.16.0
+        with:
+          project-path: dashboard
+          devbox-version: 0.18.4
+          enable-cache: 'true'
+      - name: Build dashboard
+        working-directory: dashboard
+        env:
+          DASHBOARD_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: devbox run build
+      - name: Validate data and provenance
+        working-directory: dashboard
+        run: devbox run check
+      - name: Install test browser and system dependencies
+        working-directory: dashboard
+        run: devbox run -- make browser-install BROWSER_INSTALL_FLAGS=--with-deps
+      - name: Test production site in Chromium
+        working-directory: dashboard
+        run: devbox run test:browser
+      - name: Upload browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-browser-failures
+          path: dashboard/test-results
+          if-no-files-found: ignore
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard/public
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

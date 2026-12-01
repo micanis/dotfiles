@@ -1,0 +1,13 @@
+@import "tailwindcss" source(none);
+
+@source "../layouts";
+@source "../features/packages/templates";
+@source "../features/packages/assets";
+@source "../features/setup/templates";
+@source "../features/setup/assets";
+@source "./shared";
+
+@plugin "../.tools/daisyui.mjs" {
+  themes: light --default;
+  logs: false;
+}

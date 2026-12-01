@@ -1,0 +1,41 @@
+{{- /* Group the view by package + provider + manager + version. Keep the raw
+      inventory intact so details can still show every scope and declaration. */ -}}
+{{- $rows := slice -}}
+{{- $packages := .packages -}}
+{{- with .analysis.removedPackages -}}{{- $packages = $packages | append . -}}{{- end -}}
+{{- range $package := $packages -}}
+  {{- $historical := false -}}
+  {{- range $package.audit.changes -}}{{- if in . "removed" -}}{{- $historical = true -}}{{- end -}}{{- end -}}
+  {{- $entries := slice -}}
+  {{- $keys := slice -}}
+  {{- range $profile := $.profiles -}}
+    {{- range index $package.installations $profile.id -}}
+      {{- $key := slice .provider .manager .version | jsonify -}}
+      {{- $entries = $entries | append (dict "key" $key "profile" $profile.id "installation" .) -}}
+      {{- $keys = $keys | append $key -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $key := uniq $keys -}}
+    {{- $matches := where $entries "key" $key -}}
+    {{- $installation := (index $matches 0).installation -}}
+    {{- $profiles := slice -}}
+    {{- $selected := slice -}}{{- $automatic := slice -}}{{- $changed := slice -}}{{- $duplicates := slice -}}{{- $kinds := slice -}}
+    {{- range $matches -}}
+      {{- $profiles = $profiles | append .profile -}}
+      {{- if eq .installation.selection.kind "selected" -}}{{- $selected = $selected | append .profile -}}{{- else if eq .installation.selection.kind "automatic" -}}{{- $automatic = $automatic | append .profile -}}{{- end -}}
+      {{- with index $package.audit.changes .profile -}}{{- $kinds = $kinds | append . -}}{{- end -}}
+      {{- if index $package.audit.duplicates .profile -}}{{- $duplicates = $duplicates | append .profile -}}{{- end -}}
+    {{- end -}}
+    {{- $changed = slice -}}
+    {{- range uniq $profiles -}}{{- if index $package.audit.changes . -}}{{- $changed = $changed | append . -}}{{- end -}}{{- end -}}
+    {{- $rows = $rows | append (dict
+      "key" (slice $historical $package.id $key | jsonify)
+      "historical" $historical "selectedProfiles" (uniq $selected) "automaticProfiles" (uniq $automatic)
+      "changedProfiles" $changed "duplicateProfiles" (uniq $duplicates) "changeKinds" (uniq $kinds)
+      "packageId" $package.id "name" $package.name
+      "provider" $installation.provider "manager" $installation.manager
+      "version" $installation.version "profiles" (uniq $profiles)
+      "size" (partial "features/packages/size-summary.html" $matches)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $rows -}}

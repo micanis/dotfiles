@@ -1,0 +1,12 @@
+{{ $row := .row }}
+<div class="grid grid-cols-4" role="group" aria-label="対象環境">
+  {{ range .profiles }}
+    {{ if in $row.profiles .id }}
+      <button type="button" class="group flex h-7 items-center justify-center rounded-none focus-visible:outline-2 focus-visible:outline-primary"
+        data-row="{{ $row.key }}" data-profile="{{ .id }}" title="{{ .label }}"
+        aria-label="{{ $row.name }} / {{ .label }} の詳細"><span class="size-3 bg-base-content group-hover:bg-primary" aria-hidden="true"></span><span class="sr-only">{{ .label }}</span></button>
+    {{ else }}
+      <span class="flex h-7 items-center justify-center" title="{{ .label }}: なし"><span class="size-1 bg-base-content/20" aria-hidden="true"></span><span class="sr-only">{{ .label }}: なし</span></span>
+    {{ end }}
+  {{ end }}
+</div>

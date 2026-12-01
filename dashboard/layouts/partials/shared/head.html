@@ -1,0 +1,9 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="dotfiles の各環境で、何がどの経路から導入されるかを比較するダッシュボード。">
+<title>{{ .Site.Title }}</title>
+{{ $css := resources.Get "generated/styles.css" | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ $options := dict "targetPath" "js/app.js" "target" "es2020" "minify" hugo.IsProduction }}
+{{ $js := resources.Get "app.js" | js.Build $options | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer integrity="{{ $js.Data.Integrity }}"></script>

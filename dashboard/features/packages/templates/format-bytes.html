@@ -1,0 +1,14 @@
+{{- $value := float . -}}
+{{- $units := slice "B" "KiB" "MiB" "GiB" "TiB" -}}
+{{- $unit := 0 -}}
+{{- range seq 1 4 -}}
+  {{- if ge $value 1024 -}}
+    {{- $value = div $value 1024 -}}
+    {{- $unit = add $unit 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- if or (eq $unit 0) (ge $value 10) -}}
+  {{- return (printf "%.0f %s" $value (index $units $unit)) -}}
+{{- else -}}
+  {{- return (printf "%.1f %s" $value (index $units $unit)) -}}
+{{- end -}}

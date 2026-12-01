@@ -1,0 +1,13 @@
+{{ $inventory := hugo.Data.inventory }}
+<header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-base-300 px-3 md:px-6">
+  <div class="flex min-w-0 items-center gap-3">
+    <button id="sidebar-toggle" type="button" disabled class="btn btn-square btn-ghost btn-sm rounded-none aria-expanded:bg-base-200" aria-controls="package-sidebar" aria-expanded="false" aria-label="サイドバーを開く" title="サイドバーを開く"><span class="text-xl leading-none" aria-hidden="true">☰</span></button>
+    <p class="text-base font-bold whitespace-nowrap">{{ .Site.Title }}</p>
+    <p class="hidden truncate font-mono text-xs text-base-content/60 sm:block">
+      {{ substr $inventory.revision 0 7 }}{{ if $inventory.dirty }} + local{{ end }} · <time datetime="{{ $inventory.generatedAt }}">{{ $inventory.generatedAt }}</time>
+    </p>
+  </div>
+  <a class="link flex shrink-0 items-center gap-2 text-sm text-base-content/60" href="{{ .Site.Params.repository }}">
+    {{ partial "shared/icon.html" "git-branch" }} dotfiles
+  </a>
+</header>

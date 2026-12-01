@@ -1,0 +1,14 @@
+{{- /* Marker colors for each provider. Keep the classes literal so Tailwind finds them. */ -}}
+{{- $colors := dict
+  "nixpkgs" "bg-blue-600"
+  "llm-agents" "bg-violet-600"
+  "paseo" "bg-pink-600"
+  "official-binary" "bg-slate-500"
+  "homebrew" "bg-amber-500"
+  "app-store" "bg-teal-600"
+  "local" "bg-lime-600"
+  "generated" "bg-stone-400"
+  "home-manager" "bg-sky-400"
+  "nix-darwin" "bg-indigo-400"
+-}}
+{{- return (index $colors . | default "bg-base-content/40") -}}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja" data-theme="light" class="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  <head>{{ partial "shared/head.html" . }}</head>
+  <body class="bg-base-100 font-sans text-base text-base-content antialiased [--radius-selector:0rem] [--radius-field:0rem] [--radius-box:0rem] [scrollbar-width:none] [&_*]:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_*::-webkit-scrollbar]:hidden">
+    <a class="btn btn-primary fixed -top-20 left-4 z-50 rounded-none focus:top-4" href="#main">本文へ移動</a>
+    <div class="flex h-dvh flex-col">
+      {{ partial "shared/topbar.html" . }}
+      <main id="main" class="flex min-h-0 flex-1 flex-col gap-3 p-3 md:px-6 md:py-4">
+        {{ block "main" . }}{{ end }}
+        {{ partial "shared/footer.html" . }}
+        <noscript><p class="alert rounded-none">検索・絞り込み・並べ替え・詳細表示には JavaScript を有効にしてください。</p></noscript>
+      </main>
+    </div>
+    {{ block "overlays" . }}{{ end }}
+    {{ partial "shared/context.html" . }}
+  </body>
+</html>

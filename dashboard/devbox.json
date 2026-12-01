@@ -1,0 +1,18 @@
+{
+  "packages": [
+    "hugo@0.168.0",
+    "jq@1.8.1",
+    "gnumake@4.4.1",
+    "uv@latest"
+  ],
+  "shell": {
+    "scripts": {
+      "dev": "make dev",
+      "build": "make build",
+      "check": "make check",
+      "test:browser:install": "make browser-install",
+      "test:browser": "make test-browser",
+      "test:data": "make test-data"
+    }
+  }
+}

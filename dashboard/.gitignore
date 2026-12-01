@@ -1,0 +1,11 @@
+.tools/
+.devbox/
+test-results/
+__pycache__/
+assets/jsconfig.json
+public/
+resources/
+.hugo_build.lock
+assets/generated/
+data/inventory.json
+data/inventory.*

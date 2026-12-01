@@ -1,0 +1,26 @@
+{
+  "tailwindcss": {
+    "version": "4.3.5",
+    "sha256": {
+      "macos-arm64": "f3f4f5d1727e2b693b8f1c9a1492b5dd87008c86ea286bee1589cb458e6235fc",
+      "macos-x64": "a63702686a3ed048b3135d84a73be49ea9d47f880c9b20e54b3ef60934ad8cdf",
+      "linux-arm64": "ffcd0d21dbd7c605dc12743ff0c0b47debc963c86b399674084c1c8f2c96ecad",
+      "linux-x64": "e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc",
+      "linux-arm64-musl": "564dad3028c029b0c69042c66a7a79873ed7289b73fcb7b37973fbf79cb9a32f",
+      "linux-x64-musl": "bb050edd13f15006d872a9bb1772b908618a8df6806d30bf095cba26a09e640b"
+    }
+  },
+  "daisyui": {
+    "version": "5.8.3",
+    "sha256": "b1e758e7a719ca213ec51b2ebcc58678dd5b79a845b2853cb8a7426b53680762"
+  },
+  "lucide": {
+    "version": "1.85.0",
+    "licenseSha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "icons": {
+      "git-branch": "3ffc61b6935792c5f952b39528ec8811e8564e00d0e76b231daa24407771e4ac",
+      "search": "58ab6b95c1661aa34a6308e64f72f8a543f7329e8f5b01f46fb8efd718b13f87",
+      "x": "976b0842f7854e203f83b6e713e120cdfad3ba5b1f29e7b5f99e8800bce57d8f"
+    }
+  }
+}

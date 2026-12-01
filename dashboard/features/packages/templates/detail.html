@@ -1,0 +1,16 @@
+<dialog id="package-detail" class="modal" aria-labelledby="detail-name">
+  <div class="modal-box w-11/12 max-w-2xl rounded-none">
+    <div class="mb-3 flex items-center justify-between">
+      <p class="text-xs font-semibold tracking-widest text-primary">詳細</p>
+      <form method="dialog">
+        <button class="btn btn-square btn-ghost btn-sm rounded-none" aria-label="詳細を閉じる">{{ partial "shared/icon.html" "x" }}</button>
+      </form>
+    </div>
+    <h2 id="detail-name" class="text-2xl font-semibold break-words"></h2>
+    <p id="detail-profile" class="mt-2 text-sm text-base-content/60"></p>
+    <div id="detail-content"></div>
+    <p class="mt-6 text-xs leading-relaxed text-base-content/60">宣言元が取得できない項目は、構成の入口を表示しています。</p>
+    <p class="mt-2 text-xs leading-relaxed text-base-content/60">容量は依存込みの NAR サイズの目安です。共有依存を含み、削除時に空く容量ではありません。</p>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button aria-label="詳細を閉じる">閉じる</button></form>
+</dialog>

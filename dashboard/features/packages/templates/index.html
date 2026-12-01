@@ -1,0 +1,29 @@
+{{ $selectedIds := slice }}{{ $selectedRoutes := 0 }}
+{{ range .rows }}{{ if and (not .historical) .selectedProfiles }}{{ $selectedIds = $selectedIds | append .packageId }}{{ $selectedRoutes = add $selectedRoutes 1 }}{{ end }}{{ end }}
+<section id="packages" class="relative isolate flex min-h-0 flex-1 flex-col" aria-labelledby="packages-heading">
+  {{ partial "features/packages/filters.html" . }}
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-2">
+    <div class="flex min-w-0 flex-wrap items-baseline gap-x-3">
+      <h1 id="packages-heading" class="text-lg font-bold">自分で選んだもの</h1>
+      <span id="result-count" class="text-sm text-base-content/60" role="status" aria-live="polite">{{ len (uniq $selectedIds) }} パッケージ · {{ $selectedRoutes }} 導入経路</span>
+    </div>
+    {{ with .inventory.analysis.duplicateCount }}
+    <button type="button" disabled data-filter="comparison" data-value="duplicates" aria-pressed="false" class="btn btn-xs rounded-none border-warning bg-warning/15 font-normal text-base-content">重複候補 {{ . }} 件</button>
+    {{ end }}
+  </div>
+  <div class="-mx-3 flex shrink-0 gap-1 overflow-x-auto px-3 pb-2 lg:hidden" role="group" aria-label="表示対象の切り替え">
+    {{ range partial "features/packages/views.html" . }}
+    <button type="button" disabled data-filter="comparison" data-value="{{ .value }}" aria-pressed="{{ eq .value "selected" }}"
+      class="btn btn-sm shrink-0 rounded-none font-normal aria-pressed:border-neutral aria-pressed:bg-neutral aria-pressed:text-neutral-content">{{ .label }}<span data-view-count="{{ .value }}" class="font-mono text-xs opacity-70" aria-hidden="true"></span></button>
+    {{ end }}
+  </div>
+  <p id="comparison-note" class="mb-2 text-sm text-base-content/60" hidden></p>
+  {{ partial "features/packages/table.html" . }}
+  <div id="empty-state" class="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center" hidden>
+    <h2 class="font-semibold">該当するパッケージがありません</h2>
+    <p class="text-sm text-base-content/60">検索語や絞り込み条件を変えてみてください。</p>
+    <button id="reset" class="btn btn-sm rounded-none" type="button">条件をリセット</button>
+  </div>
+  </div>
+</section>
