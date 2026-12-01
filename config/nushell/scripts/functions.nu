@@ -69,6 +69,18 @@ def nix-apply [profile?: string] {
     }
 }
 
+# Pull the shared dotfiles, then apply only if the fast-forward succeeds.
+def nix-pull [profile?: string] {
+    cd ~/.local/share/dotfiles
+    let pulled = (do { ^git pull --ff-only } | complete)
+    print -n $pulled.stdout
+    print -en $pulled.stderr
+    if $pulled.exit_code != 0 {
+        error make { msg: "Git pull failed; configuration was not applied." }
+    }
+    nix-apply $profile
+}
+
 # Update all flake inputs and the official Linux Codex binary, then apply.
 def nix-update [profile?: string] {
     cd ~/.local/share/dotfiles
