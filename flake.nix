@@ -88,6 +88,17 @@
       homeConfigurations = {
         linux-gui = mkHome ./hosts/linux-gui/home.nix;
         linux-headless = mkHome ./hosts/linux-headless/home.nix;
+
+        # Empty generation used by bootstrap/uninstall.sh. Activating it
+        # removes every file and package the profiles above installed.
+        linux-uninstall = mkHome (
+          { username, homeDirectory, ... }:
+          {
+            uninstall = true;
+            home.username = username;
+            home.homeDirectory = homeDirectory;
+          }
+        );
       };
 
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {

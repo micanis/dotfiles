@@ -144,6 +144,13 @@ def github-nix-config [] {
     { NIX_CONFIG: ([$env.NIX_CONFIG? $tokens] | compact | str join "\n") }
 }
 
+# Remove the dotfiles from this Linux machine (see bootstrap/uninstall.sh).
+# --nix also uninstalls Nix itself.
+def nix-uninstall [--nix] {
+    let args = if $nix { ["--nix"] } else { [] }
+    ^~/.local/share/dotfiles/bootstrap/uninstall.sh ...$args
+}
+
 # Delete old generations and unused store paths.
 def nix-clean [] {
     nix-collect-garbage -d

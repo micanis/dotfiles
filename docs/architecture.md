@@ -115,6 +115,7 @@ Nix が入っていない状態から構成の適用までを担当し、それ�
 | `install.sh` | Nix を導入し、リポジトリを clone（既にあれば pull。git は `nix-shell` で用意）してから、OS に応じて `darwin.sh` / `linux.sh` を実行。NixOS には対応していない |
 | `darwin.sh` | Homebrew を導入し、nix-darwin をビルドしてから `masApps` の App Store アプリを `mas install` で入れ、`darwin-rebuild switch`。何度実行しても安全。Nushell の `nix-apply` もこれを呼ぶ |
 | `linux.sh` | Home Manager の activation package をビルドして実行 |
+| `uninstall.sh` | NixOS 以外の Linux 用。`homeConfigurations.linux-uninstall`（Home Manager の `uninstall = true`）を activate してファイルとパッケージを消し、`.before-home-manager` の退避ファイルを戻してから checkout を削除。`--nix` で Nix 本体も削除。`install.sh` と同じく `curl | sh` で実行できるよう、`lib.sh` を使わない |
 | `lib.sh` | `darwin.sh` と `linux.sh` の共通関数 |
 
 > `darwin.sh` が先に `mas install` するのは、macOS 26.1 以降 App Store アプリのインストールに root 権限が必要で、`darwin-rebuild` 内の `brew bundle` ではパスワードを聞けないためです。

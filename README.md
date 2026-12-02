@@ -69,6 +69,21 @@ NixOS では `install.sh` を使いません（Linux と判定して standalone 
 
 </details>
 
+<details>
+<summary><b>アンインストール（NixOS 以外の Linux）</b> — Home Manager の管理を外し、退避したファイルを戻す</summary>
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/micanis/dotfiles/main/bootstrap/uninstall.sh | sh
+```
+
+Home Manager が入れたファイルとパッケージを消し、`.before-home-manager` で退避したファイルを元の名前に戻してから、`~/.local/share/dotfiles` を削除します。消す内容を一覧で表示し、確認してから実行します。Nushell からは `nix-uninstall` でも実行できます。
+
+- **Nix 本体**: 既定では残します。`sh -s -- --nix`（Nushell では `nix-uninstall --nix`）で `/nix` ごと削除します
+- **ログインシェル**: Nix で入れたシェルをログインシェルにしている場合は停止します。先に `chsh -s /bin/bash` で戻してください
+- **macOS・NixOS**: 対象外です。macOS は nix-darwin の `darwin-uninstaller` で nix-darwin 部分を外せますが、Homebrew Cask や `defaults` は元に戻りません
+
+</details>
+
 ## 構成一覧
 
 | 構成名 | 対象 | 仕組み |
@@ -98,6 +113,7 @@ Zellij 0.45 以降の自動的な nested session への入力切り替えは `ne
 | `nix-pull` | `git pull --ff-only` で共有設定を取得してから `nix-apply`。取得に失敗した場合は適用せず停止 |
 | `nix-update` | すべての input と Linux 用 Codex のバイナリ情報を更新してから `nix-apply` |
 | `nix-clean` | 古い世代と、使われていない Nix store を削除 |
+| `nix-uninstall` | NixOS 以外の Linux から dotfiles を外す。`--nix` で Nix 本体も削除（[アンインストール](#クイックスタート)） |
 
 - **未追跡のファイル**: Nix flake は Git に登録されていないファイルを無視します。`nix-apply` は未追跡のファイルがあると `git add` するか聞きます
 - **Linux（NixOS 以外）**: Home Manager のプロファイルを引数で渡します。省略すると `linux-headless` になるため、**GUI のマシンでは毎回 `nix-apply linux-gui` / `nix-pull linux-gui` / `nix-update linux-gui` と指定してください**（忘れると Ghostty などの GUI 向け設定が外れます）
@@ -171,6 +187,7 @@ nix build .#homeConfigurations.linux-headless.activationPackage --dry-run
 │   ├── install.sh         curl | sh 用。Nix を入れて clone し、darwin.sh / linux.sh へ
 │   ├── darwin.sh          Homebrew・App Store アプリを入れて darwin-rebuild switch
 │   ├── linux.sh           Home Manager の activation package を実行
+│   ├── uninstall.sh       Linux 用。Home Manager の管理を外し、退避したファイルを戻す
 │   └── lib.sh             darwin.sh / linux.sh の共通関数
 ├── hosts/               構成ごとの入口。どのモジュールを使うかとホスト固有の値だけを書く
 ├── modules/
