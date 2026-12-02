@@ -1,10 +1,12 @@
-{{- if gt .known 0 -}}
-  {{- $minimum := partial "features/packages/format-bytes.html" .minBytes -}}
-  {{- $maximum := partial "features/packages/format-bytes.html" .maxBytes -}}
+{{- $size := .size -}}
+{{- if gt $size.known 0 -}}
+  {{- $minimum := partial "features/packages/format-bytes.html" $size.minBytes -}}
+  {{- $maximum := partial "features/packages/format-bytes.html" $size.maxBytes -}}
   {{- $minParts := split $minimum " " -}}
   {{- $maxParts := split $maximum " " -}}
   <span class="font-mono tabular-nums" title="依存込みの容量目安。環境ごとの値は対象環境のマスから確認できます。共有依存を含むため合計や削除時の解放容量とは異なります。">{{ if eq $minimum $maximum }}{{ $maximum }}{{ else if eq (index $minParts 1) (index $maxParts 1) }}{{ index $minParts 0 }}–{{ $maximum }}{{ else }}{{ $minimum }}–{{ $maximum }}{{ end }}</span>
-  {{- if lt .known .total }} <span class="text-xs text-base-content/50" title="取得できた環境・出力だけの値です">一部</span>{{ end -}}
+  {{- if lt $size.known $size.total }} <span class="text-xs text-base-content/50" title="取得できた環境・出力だけの値です">一部</span>{{ end -}}
 {{- else -}}
-  <span class="text-base-content/40" title="{{ if .supported }}Nix のローカルストアと公式キャッシュから容量情報を取得できませんでした{{ else }}この導入元の容量計測は未対応です{{ end }}">未取得</span>
+  {{- $reason := partial "features/packages/size-reason.html" (dict "supported" $size.supported "provider" .provider) -}}
+  <span class="text-xs text-base-content/70" title="{{ $reason.detail }}">{{ $reason.label }}</span>
 {{- end -}}

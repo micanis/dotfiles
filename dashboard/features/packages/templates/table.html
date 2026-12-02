@@ -37,7 +37,7 @@
               {{ partial "features/packages/source-badge.html" (dict "label" (index $providers .provider) "provider" .provider) }}
               {{ with .version }}<span class="font-mono text-xs break-all text-base-content/60">{{ . }}</span>{{ end }}
             </div>
-            {{ if gt .size.known 0 }}<div class="mt-1 text-xs text-base-content/70 md:hidden">依存込み {{ partial "features/packages/size.html" .size }}</div>{{ end }}
+            {{ if gt .size.known 0 }}<div class="mt-1 text-xs text-base-content/70 md:hidden">依存込み {{ partial "features/packages/size.html" (dict "size" .size "provider" .provider) }}</div>{{ end }}
           </th>
           <td class="hidden md:table-cell">{{ partial "features/packages/source-badge.html" (dict "label" (index $providers .provider) "provider" .provider) }}</td>
           <td class="hidden font-mono text-xs break-all text-base-content/60 md:table-cell">{{ .version | default "—" }}</td>
@@ -45,10 +45,10 @@
             {{- if gt .size.known 0 -}}
             <div class="flex items-center gap-3">
               <progress class="progress h-1.5 min-w-0 flex-1 rounded-none text-base-content/40" value="{{ printf "%.0f" (float .size.maxBytes) }}" max="{{ printf "%.0f" (float $maxSize) }}" aria-hidden="true"></progress>
-              <span class="shrink-0 text-right">{{ partial "features/packages/size.html" .size }}</span>
+              <span class="shrink-0 text-right">{{ partial "features/packages/size.html" (dict "size" .size "provider" .provider) }}</span>
             </div>
             {{- else -}}
-            {{ partial "features/packages/size.html" .size }}
+            {{ partial "features/packages/size.html" (dict "size" .size "provider" .provider) }}
             {{- end -}}
           </td>
           <td class="px-3 py-1 align-top md:align-middle">{{ partial "features/packages/environment-tags.html" (dict "row" $row "profiles" $profiles) }}</td>

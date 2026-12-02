@@ -1,4 +1,4 @@
-import { formatBytes } from './size.js';
+import { formatBytes, sizeReason } from './size.js';
 import { changeLabels, describeInstallations } from './audit.js';
 function textElement(tag, text, className) {
   const element = document.createElement(tag);
@@ -7,7 +7,7 @@ function textElement(tag, text, className) {
   return element;
 }
 
-export function initDetails(root, { inventory, rows, providers, repository }) {
+export function initDetails(root, { inventory, rows, providers, sizeReasons, repository }) {
   const dialog = document.querySelector('#package-detail');
   const packages = new Map(inventory.packages.map(pkg => [pkg.id, pkg]));
   const sources = new Map(rows.map(row => [row.key, row]));
@@ -51,13 +51,14 @@ export function initDetails(root, { inventory, rows, providers, repository }) {
         ];
         if (pkg.audit?.duplicates[profile.id] && installation.storePath) fields.push(['実体', installation.storePath]);
         const size = installation.size;
-        fields.push(['依存込み目安', size?.status === 'available' ? formatBytes(size.closureBytes) : '未取得']);
+        const reason = sizeReason(installation, sizeReasons);
+        fields.push(['依存込み目安', size?.status === 'available' ? formatBytes(size.closureBytes) : reason.label]);
         if (size?.status === 'available') {
           fields.push(['主出力', formatBytes(size.narBytes)],
             ['容量の取得元', size.source === 'local-store' ? 'ローカル Nix メタデータ' : '公式キャッシュのメタデータ'],
             ['容量確認', new Date(size.checkedAt).toLocaleString('ja-JP')]);
         } else {
-          fields.push(['容量情報', size?.status === 'unsupported' ? 'この導入元は容量計測に未対応です' : 'キャッシュ等から容量情報を取得できませんでした']);
+          fields.push(['容量情報', reason.detail]);
         }
         for (const [label, value] of fields) {
           dl.append(textElement('dt', label, 'text-base-content/60'), textElement('dd', value, 'break-all'));

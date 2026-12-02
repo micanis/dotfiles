@@ -1,3 +1,3 @@
 {{ $rows := partialCached "features/packages/rows.html" hugo.Data.inventory }}
-{{ $context := dict "inventory" hugo.Data.inventory "rows" $rows "providers" hugo.Data.providers "repository" .Site.Params.repository }}
+{{ $context := dict "inventory" hugo.Data.inventory "rows" $rows "providers" hugo.Data.providers "sizeReasons" hugo.Data.size_reasons "repository" .Site.Params.repository }}
 <script id="inventory" type="application/json">{{ $context | jsonify | safeJS }}</script>

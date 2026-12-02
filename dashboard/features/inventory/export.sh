@@ -23,8 +23,8 @@ jq --arg revision "$revision" \
   --arg generatedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --argjson dirty "$dirty" \
   -f "$feature_dir/normalize.jq" "$raw" > "$output"
-uv run --isolated --no-project --managed-python --python 3.13 python "$feature_dir/sizes.py" "$output"
-uv run --isolated --no-project --managed-python --python 3.13 python "$feature_dir/audit.py" "$output"
+(cd "$dashboard_dir" && go run ./features/inventory/cmd/sizes -cache "$dashboard_dir/.tools/package-sizes.json" "$output")
+(cd "$dashboard_dir" && go run ./features/inventory/cmd/audit -repo "$repo_dir" -feature "$feature_dir" -tools "$dashboard_dir/.tools" "$output")
 sh "$feature_dir/validate.sh" "$output"
 mv "$output" "$dashboard_dir/data/inventory.json"
 jq -r '"Inventory: \(.packages | length) packages across \(.profiles | length) profiles (\(.revision[0:7]))"' \

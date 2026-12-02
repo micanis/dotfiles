@@ -1,0 +1,33 @@
+{
+  "reasons": {
+    "unsupported": {
+      "label": "対象外",
+      "detail": "Nix 以外の導入元（Homebrew Cask / App Store）は容量を計測しません。"
+    },
+    "configuration": {
+      "label": "構成から生成",
+      "detail": "自分の構成から作られるため公式キャッシュにありません。集計したマシンのストアにある場合だけ取得できます。"
+    },
+    "flake": {
+      "label": "外部 flake",
+      "detail": "外部 flake のパッケージは公式キャッシュでビルドされていません。集計したマシンのストアにある場合だけ取得できます。"
+    },
+    "binary": {
+      "label": "公式バイナリ",
+      "detail": "公式配布物を取得する独自の定義のため公式キャッシュにありません。集計したマシンのストアにある場合だけ取得できます。"
+    },
+    "unknown": {
+      "label": "未取得",
+      "detail": "ローカルストアと公式キャッシュのどちらからも容量情報を取得できませんでした。"
+    }
+  },
+  "providers": {
+    "generated": "configuration",
+    "home-manager": "configuration",
+    "nix-darwin": "configuration",
+    "local": "configuration",
+    "llm-agents": "flake",
+    "paseo": "flake",
+    "official-binary": "binary"
+  }
+}

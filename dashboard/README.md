@@ -11,7 +11,7 @@ cd dashboard
 devbox run dev
 ```
 
-`http://localhost:1313/` で表示します。`devbox shell` 内では `make dev` も使えます。Hugo・jq・make・Python 実行用の uv は `devbox.json` と `devbox.lock` で管理します。
+`http://localhost:1313/` で表示します。`devbox shell` 内では `make dev` も使えます。Hugo・jq・make・Go は `devbox.json` と `devbox.lock` で管理します。
 
 初回は `make setup` が Tailwind の standalone バイナリ、daisyUI の standalone 用プラグイン、使用する3個の Lucide SVG とライセンスを `.tools/` に取得します。バージョンと SHA-256 は `tools.lock.json` で固定し、ダウンロードしたファイルを検証します。macOS / Linux の arm64 / x86_64 に対応しています。SHA-256 の検証には `sha256sum` または `shasum` を使います。
 
@@ -41,11 +41,12 @@ features/
     export.nix   # flake の評価と取得対象
     export.sh    # Nix の実行・コミット情報・ファイル出力
     selection.nix # ローカル宣言に基づく選択／自動導入の分類
-    audit.py     # 過去コミット比較と同環境の重複候補
-    sizes.py     # Nix 容量メタデータの照会・キャッシュ
+    audit.go     # 過去コミット比較と同環境の重複候補
+    sizes.go     # Nix 容量メタデータの照会・キャッシュ
+    cmd/         # export.sh から呼ぶ sizes・audit コマンド
     normalize.jq # パッケージの集約と環境別件数
     validate.*   # JSON 契約・件数・参照ファイルの検証
-    data/        # 導入元の表示名（HTML と JS 共通）
+    data/        # 導入元の表示名・容量を取れない理由（HTML と JS 共通）
 layouts/
   baseof.html    # 共通レイアウト
   index.html     # ページで使う機能の組み立て
@@ -110,14 +111,14 @@ URL を共有・再読み込みしたときやブラウザの戻る／進むで�
 
 一覧の容量は Nix の主出力と、その参照先を再帰的に含めた NAR サイズ（`closureSize`）です。単位は KiB / MiB / GiB です。実際のファイルシステムの使用量・追加インストール時の増加量・アンインストール時に空く容量とは異なります。共有依存を含むため、行の容量を単純合計しても環境全体の容量にはなりません。
 
-同じ行でも環境や出力によって容量が違う場合は最小〜最大の範囲を表示します。取得できた分だけの範囲は「一部」と表示します。環境のマスから詳細を開くと、その環境の依存込み容量・主出力の NAR サイズ・取得元・確認日時が分かります。スマホでは取得できた容量を名前の下に表示します。
+同じ行でも環境や出力によって容量が違う場合は最小〜最大の範囲を表示します。取得できた分だけの範囲は「一部」と表示します。取得できない場合は理由を分けて表示します。Nix 以外の導入元は「対象外」、構成から作られるもの（Home Manager・nix-darwin・ローカル定義・Nix 生成）は「構成から生成」、llm-agents・Paseo は「外部 flake」、公式バイナリは「公式バイナリ」、それ以外は「未取得」です。これらは公式キャッシュに無いため、集計したマシンのストアにある場合だけ取得できます。理由と導入元の対応は `features/inventory/data/size_reasons.json` で管理し、HTML と JS で共有します。公式キャッシュへの問い合わせは20件ずつ並列に行い、時間切れになった分だけを未取得にします。環境のマスから詳細を開くと、その環境の依存込み容量・主出力の NAR サイズ・取得元・確認日時が分かります。スマホでは取得できた容量を名前の下に表示します。
 
-`features/inventory/sizes.py` は Python 標準ライブラリだけを使い、`nix path-info --json --closure-size` でローカルストアを照会し、不明なパスは公式バイナリキャッシュのメタデータを照会します。パッケージをビルド・取得・インストールするコマンドは実行しません。照会の上限はローカル15秒・リモート45秒です。照会失敗やキャッシュ未登録は「未取得」とし、0バイトにはしません。Homebrew Cask / Mac App Store はこの容量計測に未対応です。取得できる範囲はローカルと CI で異なる場合があります。
+`features/inventory/sizes.go` は Go の標準ライブラリだけを使い、`nix path-info --json --closure-size` でローカルストアを照会し、不明なパスは公式バイナリキャッシュのメタデータを照会します。パッケージをビルド・取得・インストールするコマンドは実行しません。照会の上限はローカル15秒、リモートは20件ごとに45秒です。照会失敗やキャッシュ未登録は「未取得」とし、0バイトにはしません。Homebrew Cask / Mac App Store はこの容量計測に未対応です。取得できる範囲はローカルと CI で異なる場合があります。
 
 サイズは immutable なストアパスをキーに `.tools/package-sizes.json` に保存します。取得済みの値は再利用し、未取得のリモート照会は1時間キャッシュします。未取得でも新たにローカルへ導入されたパスは次回の生成で再確認します。強制再照会は次のコマンドです。
 
 ```sh
-devbox run -- uv run --isolated --no-project --managed-python --python 3.13 python features/inventory/sizes.py data/inventory.json --refresh
+devbox run -- go run ./features/inventory/cmd/sizes -refresh data/inventory.json
 ```
 
 生成中の一時ファイルは `.tools/` に置き、容量収集と検証を終えてから `data/inventory.json` に置き換えます。開発サーバーが途中の JSON を読むことを防ぎます。
@@ -133,10 +134,10 @@ devbox run test:browser           # 本番ビルドに対するブラウザテ�
 
 データ生成では `schemaVersion: 1` の形式、4構成の存在、ID の一意性、導入元、環境別件数、参照パス、ストアパス、容量の型と整合性を検証します。参照元はリポジトリ内にある実ファイルに限り、上流モジュールの表示用パスはファイル確認から除外します。不正なデータは既存の JSON と置き換える前に停止します。
 
-データのテストには Python 標準の unittest、ブラウザテストには Playwright Python と Chromium を使います。uv を Devbox から実行し、Python とテスト用依存はユーザーのキャッシュに用意します。プロジェクト内に npm 環境や venv は作りません。Playwright とその依存は `tests/requirements.txt` に固定します。更新時は `tests/requirements.in` を編集して次を実行します。
+データのテストには Go 標準の testing、ブラウザテストには playwright-go と Chromium を使います（`tests/browser`、ビルドタグ `browser` 付き）。Go の依存は `go.mod` と `go.sum` に固定し、プロジェクト内に npm 環境は作りません。playwright-go を更新するときは次を実行します。
 
 ```sh
-devbox run -- uv pip compile --python 3.13 --generate-hashes --no-header tests/requirements.in --output-file tests/requirements.txt
+devbox run -- go get github.com/mxschmitt/playwright-go@<version> && devbox run -- go mod tidy
 ```
 
 ブラウザテストは `public/` を一時的なローカルサーバーで配信します。生成物から公開先のサブパスを読み取り、GitHub Pages と同じ `/dotfiles/` 配下も検証します。検索・組み合わせた絞り込み・各列の並べ替え・URL 復元・履歴・キーボードとフォーカス・角丸がないこと・スマホで横スクロールせず読めること・JavaScript 無効時の表示・外部通信が発生しないことを確認します。失敗時のスクリーンショットとトレースは `test-results/` に保存します。

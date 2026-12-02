@@ -1,7 +1,6 @@
 .tools/
 .devbox/
 test-results/
-__pycache__/
 assets/jsconfig.json
 public/
 resources/

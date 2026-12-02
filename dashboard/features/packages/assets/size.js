@@ -9,3 +9,9 @@ export function formatBytes(bytes) {
   }
   return `${value.toFixed(unit === 0 || value >= 10 ? 0 : 1)} ${units[unit]}`;
 }
+
+// Mirrors size-reason.html: why an installation has no size.
+export function sizeReason(installation, { reasons, providers }) {
+  if (installation.manager !== 'Nix') return reasons.unsupported;
+  return reasons[providers[installation.provider]] ?? reasons.unknown;
+}

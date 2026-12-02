@@ -1,7 +1,6 @@
 .PHONY: setup inventory css build dev clean check check-data test-data browser-install test-browser
 
-TEST_PYTHON = uv run --isolated --no-project --managed-python --python 3.13
-PLAYWRIGHT = $(TEST_PYTHON) --with-requirements tests/requirements.txt python
+PLAYWRIGHT = go run github.com/mxschmitt/playwright-go/cmd/playwright
 
 setup:
 	sh scripts/setup-tools.sh
@@ -24,13 +23,13 @@ check-data:
 	sh features/inventory/validate.sh
 
 test-data:
-	$(TEST_PYTHON) python -m unittest discover -s tests -p 'test_*.py' -v
+	go test -count=1 ./features/...
 
 browser-install:
-	$(PLAYWRIGHT) -m playwright install $(BROWSER_INSTALL_FLAGS) chromium
+	$(PLAYWRIGHT) install $(BROWSER_INSTALL_FLAGS) chromium
 
 test-browser:
-	$(PLAYWRIGHT) tests/browser.py
+	go test -count=1 -tags browser -v ./tests/browser
 
 clean:
 	rm -rf public resources assets/generated

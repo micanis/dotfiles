@@ -1,0 +1,5 @@
+{{- /* Why a route has no size: Nix-only measurement, then what the provider implies. */ -}}
+{{- $data := hugo.Data.size_reasons -}}
+{{- $key := "unsupported" -}}
+{{- if .supported -}}{{- $key = index $data.providers .provider | default "unknown" -}}{{- end -}}
+{{- return (index $data.reasons $key) -}}
