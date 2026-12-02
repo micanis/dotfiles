@@ -186,7 +186,7 @@ Nix が入っていない状態から構成の適用までを担当し、それ�
 | plugin は `path:` ではなく GitHub（main）から読み込む | devbox は `path:` の `~` を展開しないため絶対パスになり、ホームディレクトリが違う macOS（`/Users`）と Linux（`/home`）で `devbox.json` を共有できない |
 | plugin を変更したら push する | プロジェクトは GitHub の main を読むため、push するまで反映されない |
 | 言語のバージョンを変えたいときは、プロジェクトの `devbox.json` の `packages` に書く | `go@1.26` のように書くと plugin の既定値より優先される |
-| LSP の設定は `config/helix/languages.toml`。言語ごとの LSP 本体は plugin に入れ、plugin が無い言語（Rust・C++ など）はプロジェクトの `devbox.json` に直接書く。言語に依存しない LSP（marksman・taplo）だけ `packages.nix` で全環境に入れる | Helix の設定は全環境共通、ツールのバージョンはプロジェクトごとに分けるため |
+| LSP の設定は `config/helix/languages.toml`。言語ごとの LSP 本体は plugin に入れ、plugin が無い言語（Rust・C++・Markdown・TOML など）はプロジェクトの `devbox.json` に直接書く。`packages.nix` には LSP を入れない | Helix の設定は全環境共通、ツールのバージョンはプロジェクトごとに分けるため |
 
 ## 今後の課題
 

@@ -17,8 +17,6 @@
     tokei
     jq
     yq-go
-    marksman
-    taplo
     inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
