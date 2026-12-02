@@ -94,14 +94,13 @@ func queryBatch(paths []string, store string) map[string]object {
 	} else {
 		command = append(command, "--offline")
 	}
-	input := strings.Join(paths, "\n") + "\n"
-	stdout, stderr, err := run(command, input, timeout)
+	stdout, stderr, err := runPaths(command, paths, timeout)
 	// Older Nix versions do not have --json-format. Keep the metadata reader
 	// compatible without falling back to a command that realises paths.
 	if err != nil && strings.Contains(stderr, "--json-format") && strings.Contains(stderr, "unrecogn") {
 		position := slices.Index(command, "--json-format")
 		command = slices.Delete(command, position, position+2)
-		stdout, _, err = run(command, input, timeout)
+		stdout, stderr, err = runPaths(command, paths, timeout)
 	}
 	result, parseErr := parsePathInfo(stdout)
 	if parseErr != nil {
@@ -110,10 +109,33 @@ func queryBatch(paths []string, store string) map[string]object {
 		}
 		// Size is optional metadata. A failed cache must not prevent publishing
 		// the package list, and missing metadata must never become zero bytes.
-		fmt.Fprintf(os.Stderr, "warning: size query for %d paths failed (%v); they remain unknown.\n", len(paths), err)
+		fmt.Fprintf(os.Stderr, "warning: size query for %d paths failed (%v%s); they remain unknown.\n", len(paths), err, lastLine(stderr))
 		return map[string]object{}
 	}
 	return result
+}
+
+var invalidPath = regexp.MustCompile(`path '(/nix/store/[^']+)' is not valid`)
+
+// runPaths queries paths, dropping each one Nix reports as missing. Newer Nix
+// fails the whole query on the first missing path instead of returning null.
+func runPaths(command, paths []string, timeout time.Duration) (string, string, error) {
+	paths = slices.Clone(paths)
+	for {
+		stdout, stderr, err := run(command, strings.Join(paths, "\n")+"\n", timeout)
+		match := invalidPath.FindStringSubmatch(stderr)
+		if err == nil || match == nil || len(paths) == 1 || !slices.Contains(paths, match[1]) {
+			return stdout, stderr, err
+		}
+		paths = slices.DeleteFunc(paths, func(path string) bool { return path == match[1] })
+	}
+}
+
+func lastLine(stderr string) string {
+	if stderr = strings.TrimSpace(stderr); stderr == "" {
+		return ""
+	}
+	return ": " + stderr[strings.LastIndex(stderr, "\n")+1:]
 }
 
 // run is replaced in tests so no real nix command is started.

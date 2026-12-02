@@ -228,3 +228,18 @@ func TestOlderNixJSONFormatFallback(t *testing.T) {
 		t.Fatalf("fallback command = %v", last)
 	}
 }
+
+func TestMissingPathIsDroppedAndOthersStillMeasured(t *testing.T) {
+	var inputs []string
+	stubRun(t, func(_ []string, input string, _ time.Duration) (string, string, error) {
+		inputs = append(inputs, input)
+		if strings.Contains(input, pathA) {
+			return "", "error: path '" + pathA + "' is not valid", fmt.Errorf("exit status 1")
+		}
+		return fmt.Sprintf(`{%q: {"narSize": 10, "closureSize": 20}}`, pathB), "", nil
+	})
+	result := QueryNix([]string{pathA, pathB}, CacheURL)
+	if _, ok := result[pathB]; !ok || len(result) != 1 || len(inputs) != 2 {
+		t.Fatalf("result %v after inputs %q", result, inputs)
+	}
+}
