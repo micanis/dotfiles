@@ -31,9 +31,10 @@ let
         agents.${name}.drvPath == package.drvPath)
         [ "claude-code" "codex" "antigravity-cli" ];
       isPaseo = package.drvPath == flake.inputs.paseo.packages.${system}.default.drvPath;
+      isCharla = package.drvPath == flake.inputs.charla.packages.${system}.default.drvPath;
       position = package.meta.position or "";
       isBinary = lib.hasPrefix (root + "packages/codex-binary/") position;
-      provider = if isPaseo then "paseo" else if external != [] then "llm-agents"
+      provider = if isPaseo then "paseo" else if isCharla then "charla" else if external != [] then "llm-agents"
         else if isBinary then "official-binary"
         else if lib.hasPrefix root position then "local"
         else if lib.hasPrefix (toString flake.inputs.nixpkgs.outPath + "/") position then "nixpkgs"

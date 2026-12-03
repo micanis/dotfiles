@@ -28,6 +28,7 @@
     "local": "configuration",
     "llm-agents": "flake",
     "paseo": "flake",
+    "charla": "flake",
     "official-binary": "binary"
   }
 }

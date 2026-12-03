@@ -2,6 +2,7 @@
   "nixpkgs": "nixpkgs",
   "llm-agents": "llm-agents",
   "paseo": "Paseo flake",
+  "charla": "charla flake",
   "official-binary": "公式バイナリ",
   "homebrew": "Brew Cask",
   "app-store": "App Store",

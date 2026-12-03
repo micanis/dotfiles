@@ -19,6 +19,10 @@
 
     # Keep Paseo's own nixpkgs pin: its npm dependency hash depends on it.
     paseo.url = "github:getpaseo/paseo";
+
+    # Released charla; bump the tag here for a new release. Its vendorHash
+    # depends on its own nixpkgs pin, like Paseo.
+    charla.url = "github:micanis/charla/v0.1.0";
   };
 
   outputs =

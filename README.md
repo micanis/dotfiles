@@ -93,9 +93,11 @@ Home Manager が入れたファイルとパッケージを消し、`.before-home
 | `homeConfigurations.linux-headless` | NixOS 以外の Linux サーバー | Home Manager (standalone) |
 | `nixosConfigurations.nixos` | NixOS | NixOS modules + Home Manager |
 
-主なツール（全環境共通）: Nushell・Starship・Zellij・Helix・Yazi・lazygit・gh・devbox・direnv（nix-direnv）・ripgrep・fd・bat・eza・fzf・Claude Code・Codex・Paseo CLI など。macOS では加えて Ghostty・Karabiner-Elements・Raycast・Antigravity CLI（`agy`）を入れます。
+主なツール（全環境共通）: Nushell・Starship・Zellij・Helix・Yazi・lazygit・gh・devbox・direnv（nix-direnv）・ripgrep・fd・bat・eza・fzf・Claude Code・Codex・Paseo CLI・charla など。macOS では加えて Ghostty・Karabiner-Elements・Raycast・Antigravity CLI（`agy`）を入れます。
 
 [Paseo](https://paseo.sh/docs) の CLI／デーモンは公式 Nix Flake から導入します。`nix-apply` 後に `paseo` で起動し、初回の接続設定を進めてください。Paseo 自体と専用の nixpkgs は `flake.lock` で固定し、`nix-update` で更新します。
+
+[charla](https://github.com/micanis/charla)（ターミナルから Paseo のエージェントとチャットする CLI）は公式 Nix Flake のリリースタグから導入します。新しいリリースに上げるときは `flake.nix` の `charla.url` のタグを書き換えてから `nix-update` を実行します。
 
 Zellij の操作キーは macOS では Alt、Linux では Zellij 標準の Ctrl 配置です。Linux では `Ctrl+p` → `r` / `d` でペインを左右 / 上下に分割、`Ctrl+p` → `h/j/k/l` でフォーカス移動、`Ctrl+t` → `n` でタブ作成、`Ctrl+n` でリサイズモード、`Ctrl+h` でペイン移動モード、`Ctrl+o` → `d` でデタッチ、`Ctrl+q` で終了します。`Esc` で通常操作に戻り、`Ctrl+g` で Zellij のキー操作をロック・解除できます。Linux 単体では標準の `Alt+n`（ペイン作成）なども使えます。Mac の Zellij 内から SSH する場合は、外側の Mac が Alt を処理し、接続先の Linux は Ctrl で操作します。
 

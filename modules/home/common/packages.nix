@@ -18,5 +18,6 @@
     jq
     yq-go
     inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.charla.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
