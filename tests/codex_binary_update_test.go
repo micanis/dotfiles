@@ -210,20 +210,23 @@ func TestSuccessUpdatesPinAndApplies(t *testing.T) {
 	if err := json.Unmarshal([]byte(f.manifestText()), &got); err != nil {
 		t.Fatal(err)
 	}
-	if want := map[string]any{"version": "0.165.0", "hash": testHash}; !reflect.DeepEqual(got, want) {
+	want := map[string]any{"version": "0.165.0", "hashes": map[string]any{"x86_64-linux": testHash, "aarch64-linux": testHash}}
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("manifest = %v, want %v", got, want)
 	}
 	if !f.applied() {
 		t.Error("configuration was not applied")
 	}
-	downloaded := false
-	for _, args := range f.calls() {
-		if strings.HasSuffix(args[len(args)-1], "rust-v0.165.0/codex-package-x86_64-unknown-linux-musl.tar.gz") {
-			downloaded = true
+	for _, target := range []string{"x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"} {
+		downloaded := false
+		for _, args := range f.calls() {
+			if strings.HasSuffix(args[len(args)-1], "rust-v0.165.0/codex-package-"+target+".tar.gz") {
+				downloaded = true
+			}
 		}
-	}
-	if !downloaded {
-		t.Error("official Linux archive for 0.165.0 was not prefetched")
+		if !downloaded {
+			t.Errorf("official %s archive for 0.165.0 was not prefetched", target)
+		}
 	}
 	if tmp, _ := filepath.Glob(filepath.Join(filepath.Dir(f.manifest), "*.tmp")); len(tmp) != 0 {
 		t.Errorf("temporary files left behind: %v", tmp)

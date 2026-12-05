@@ -113,21 +113,29 @@ def update-codex-binary [] {
     let current = (open $manifest)
     if $current.version == $version { return }
 
-    let url = $"https://github.com/openai/codex/releases/download/rust-v($version)/codex-package-x86_64-unknown-linux-musl.tar.gz"
+    # Nix system -> official release target; keep in sync with default.nix.
+    let targets = {
+        x86_64-linux: "x86_64-unknown-linux-musl"
+        aarch64-linux: "aarch64-unknown-linux-musl"
+    }
     print $"Fetching official Linux Codex ($version)..."
-    let fetched = (do {
-        ^nix --extra-experimental-features nix-command store prefetch-file --json --hash-type sha256 $url
-    } | complete)
-    if $fetched.exit_code != 0 {
-        error make { msg: $"Codex download failed; binary pin was not changed: ($fetched.stderr)" }
-    }
-    let hash = ($fetched.stdout | from json | get hash)
-    if $hash !~ '^sha256-[A-Za-z0-9+/]{43}=$' {
-        error make { msg: "Codex download returned an invalid SHA-256 hash; binary pin was not changed." }
-    }
+    let hashes = ($targets | transpose system target | reduce --fold {} {|it, acc|
+        let url = $"https://github.com/openai/codex/releases/download/rust-v($version)/codex-package-($it.target).tar.gz"
+        let fetched = (do {
+            ^nix --extra-experimental-features nix-command store prefetch-file --json --hash-type sha256 $url
+        } | complete)
+        if $fetched.exit_code != 0 {
+            error make { msg: $"Codex download failed; binary pin was not changed: ($fetched.stderr)" }
+        }
+        let hash = ($fetched.stdout | from json | get hash)
+        if $hash !~ '^sha256-[A-Za-z0-9+/]{43}=$' {
+            error make { msg: "Codex download returned an invalid SHA-256 hash; binary pin was not changed." }
+        }
+        $acc | insert $it.system $hash
+    })
     let temporary = $"($manifest).(random uuid).tmp"
     try {
-        {version: $version, hash: $hash} | to json --indent 2 | save $temporary
+        {version: $version, hashes: $hashes} | to json --indent 2 | save $temporary
         mv -f $temporary $manifest
     } catch {|err|
         if ($temporary | path exists) { rm $temporary }

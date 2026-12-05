@@ -65,11 +65,17 @@
           config.allowUnfree = true;
         };
 
+      # Standalone Linux also follows the machine's architecture (e.g. aarch64
+      # on a Jetson). Pure evaluation, or evaluation on macOS, gets x86_64.
+      currentSystem = builtins.currentSystem or "";
+      standaloneSystem =
+        if nixpkgs.lib.hasSuffix "-linux" currentSystem then currentSystem else "x86_64-linux";
+
       # Standalone Home Manager for non-NixOS Linux.
       mkHome =
         hostModule:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = pkgsFor "x86_64-linux";
+          pkgs = pkgsFor standaloneSystem;
           extraSpecialArgs = standaloneLinuxArgs;
           modules = [ hostModule ];
         };

@@ -22,7 +22,7 @@ macOS・Linux・NixOS の開発環境を、1 つの Nix flake で宣言的に管
 
 ## クイックスタート
 
-必要なもの: macOS (Apple Silicon) または x86_64 Linux、`curl`。Nix・Homebrew・git は bootstrap が用意します。
+必要なもの: macOS (Apple Silicon) または Linux（x86_64・aarch64）、`curl`。Nix・Homebrew・git は bootstrap が用意します。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/micanis/dotfiles/main/bootstrap/install.sh | sh

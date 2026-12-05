@@ -5,14 +5,22 @@
 }:
 let
   source = builtins.fromJSON (builtins.readFile ./source.json);
+  inherit (stdenvNoCC.hostPlatform) system;
+  # Official release target for each supported Nix system.
+  targets = {
+    x86_64-linux = "x86_64-unknown-linux-musl";
+    aarch64-linux = "aarch64-unknown-linux-musl";
+  };
 in
 stdenvNoCC.mkDerivation {
   pname = "codex";
   inherit (source) version;
 
   src = fetchurl {
-    url = "https://github.com/openai/codex/releases/download/rust-v${source.version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
-    inherit (source) hash;
+    url = "https://github.com/openai/codex/releases/download/rust-v${source.version}/codex-package-${
+      targets.${system} or (throw "codex-binary: unsupported system ${system}")
+    }.tar.gz";
+    hash = source.hashes.${system};
   };
 
   dontUnpack = true;
@@ -36,7 +44,7 @@ stdenvNoCC.mkDerivation {
     homepage = "https://github.com/openai/codex";
     license = lib.licenses.asl20;
     mainProgram = "codex";
-    platforms = [ "x86_64-linux" ];
+    platforms = builtins.attrNames targets;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 }
