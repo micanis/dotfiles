@@ -16,7 +16,7 @@ nix-darwin と Home Manager で管理している macOS の設定を、別の Ma
 |---|---|---|
 | ユーザー | プライマリユーザー `micanis`、ホーム `/Users/micanis`、ログインシェルは Nushell | `hosts/darwin`, `modules/darwin/system.nix` |
 | セキュリティ | `sudo` で Touch ID を使用 | `modules/darwin/system.nix` |
-| 電源 | システムはスリープしない。ディスプレイは 60 分でスリープ | `modules/darwin/system.nix` |
+| 電源 | 放置してもシステム・ディスプレイともスリープせず、スクリーンセーバーも起動しない（スリープは Apple メニューや `pmset sleepnow` で手動） | `modules/darwin/system.nix` |
 | Tailscale | Nix 版 CLI。`tailscaled` を起動時からシステムデーモンとして実行 | `modules/darwin/system.nix` |
 | 言語 | 優先言語 `en-JP`, `ja-JP`、ロケール `en_JP` | `modules/darwin/defaults.nix` |
 | キーボード | キーリピート高速化、長押しのアクセント入力無効、日本語入力のライブ変換無効 | `modules/darwin/defaults.nix` |

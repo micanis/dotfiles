@@ -43,6 +43,11 @@
       echo >&2 "error: failed to set ${username}'s login shell to Nushell"
       exit 1
     fi
+
+    # The screen saver idle time is a per-host preference, which
+    # system.defaults cannot write. With the lock delay set to immediate, the
+    # screen saver starting would otherwise lock the screen.
+    sudo --user=${username} -- defaults -currentHost write com.apple.screensaver idleTime -int 0
   '';
 
   security.pam.services.sudo_local.touchIdAuth = true;
@@ -51,10 +56,11 @@
   # avoids depending on the GUI app or a per-user login item.
   services.tailscale.enable = true;
 
-  # Keep the system awake so background services such as Tailscale remain
-  # connected, while allowing idle displays to sleep after one hour.
+  # Never sleep or blank on idle; sleep only on request (Apple menu, power
+  # button, or `pmset sleepnow` / `pmset displaysleepnow`). This also keeps
+  # background services such as Tailscale connected.
   power.sleep.computer = "never";
-  power.sleep.display = 60;
+  power.sleep.display = "never";
 
   system.stateVersion = 6;
 }
