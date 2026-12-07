@@ -14,6 +14,7 @@
       "microsoft-word"
       "notion"
       "raycast"
+      "rustdesk"
       "slack"
       "vivaldi"
       "zoom"
