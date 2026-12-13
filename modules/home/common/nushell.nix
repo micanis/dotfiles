@@ -20,6 +20,8 @@ in
     inherit configDir;
     configFile.source = ../../../config/nushell/config.nu;
     envFile.source = ../../../config/nushell/env.nu;
+    # Keep the pre-26.11 default so the shell environment does not change.
+    loadSessionVariables = false;
   };
 
   # Keep user-authored files separate from config.nu/env.nu so Home Manager
