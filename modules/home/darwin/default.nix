@@ -14,7 +14,8 @@ in
   home.packages = [
     pkgs.ffmpeg
     llmAgents.claude-code
-    llmAgents.codex
+    # Official prebuilt Codex, as on Linux, to avoid a Rust source build.
+    (pkgs.callPackage ../../../packages/codex-binary { })
     llmAgents.antigravity-cli
   ];
 

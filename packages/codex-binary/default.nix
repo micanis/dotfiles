@@ -10,6 +10,7 @@ let
   targets = {
     x86_64-linux = "x86_64-unknown-linux-musl";
     aarch64-linux = "aarch64-unknown-linux-musl";
+    aarch64-darwin = "aarch64-apple-darwin";
   };
 in
 stdenvNoCC.mkDerivation {
@@ -35,12 +36,17 @@ stdenvNoCC.mkDerivation {
     test -x "$out/bin/codex-code-mode-host"
     test -f "$out/codex-package.json"
     test -x "$out/codex-path/rg"
+  ''
+  # The sandbox helper only ships in the Linux package.
+  + lib.optionalString stdenvNoCC.hostPlatform.isLinux ''
     test -x "$out/codex-resources/bwrap"
+  ''
+  + ''
     runHook postInstall
   '';
 
   meta = {
-    description = "OpenAI Codex CLI, packaged from the official Linux release";
+    description = "OpenAI Codex CLI, packaged from the official release";
     homepage = "https://github.com/openai/codex";
     license = lib.licenses.asl20;
     mainProgram = "codex";

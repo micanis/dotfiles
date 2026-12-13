@@ -81,7 +81,7 @@ def nix-pull [profile?: string] {
     nix-apply $profile
 }
 
-# Update all flake inputs and the official Linux Codex binary, then apply.
+# Update all flake inputs and the official Codex binary, then apply.
 def nix-update [profile?: string] {
     cd ~/.local/share/dotfiles
     with-env (github-nix-config) {
@@ -96,29 +96,40 @@ def nix-update [profile?: string] {
     nix-apply $profile
 }
 
-# Run from the repository root. The input pins the version; this file pins the
-# official archive's contents. This also updates the Linux pin when run on Mac.
-def update-codex-binary [] {
-    let evaluated = (do {
-        ^nix --extra-experimental-features "nix-command flakes" eval --impure --raw --expr '(builtins.getFlake (toString ./.)).inputs.llm-agents.packages.x86_64-linux.codex.version'
-    } | complete)
-    if $evaluated.exit_code != 0 {
-        error make { msg: $"Could not determine the pinned Codex version: ($evaluated.stderr)" }
+# Run from the repository root. By default the llm-agents input picks the
+# version, and the pin never moves backwards. --version pins a release
+# directly, such as one llm-agents has not packaged yet. The file pins each
+# official archive's contents for every host, whichever machine runs this.
+def update-codex-binary [--version: string] {
+    let manifest = "packages/codex-binary/source.json"
+    let current = (open $manifest)
+    let version = if $version != null { $version } else {
+        let evaluated = (do {
+            ^nix --extra-experimental-features "nix-command flakes" eval --impure --raw --expr '(builtins.getFlake (toString ./.)).inputs.llm-agents.packages.x86_64-linux.codex.version'
+        } | complete)
+        if $evaluated.exit_code != 0 {
+            error make { msg: $"Could not determine the pinned Codex version: ($evaluated.stderr)" }
+        }
+        let wanted = ($evaluated.stdout | str trim)
+        if ($wanted =~ '^\d+\.\d+\.\d+$') and (version-older $wanted $current.version) {
+            print $"Keeping Codex ($current.version); llm-agents still has ($wanted)."
+            $current.version
+        } else { $wanted }
     }
-    let version = ($evaluated.stdout | str trim)
     if $version !~ '^\d+\.\d+\.\d+$' {
         error make { msg: $"Unexpected Codex version: ($version)" }
     }
-    let manifest = "packages/codex-binary/source.json"
-    let current = (open $manifest)
-    if $current.version == $version { return }
 
     # Nix system -> official release target; keep in sync with default.nix.
     let targets = {
         x86_64-linux: "x86_64-unknown-linux-musl"
         aarch64-linux: "aarch64-unknown-linux-musl"
+        aarch64-darwin: "aarch64-apple-darwin"
     }
-    print $"Fetching official Linux Codex ($version)..."
+    let pinned = ($current.hashes? | default {} | columns | sort)
+    if $current.version == $version and $pinned == ($targets | columns | sort) { return }
+
+    print $"Fetching official Codex ($version)..."
     let hashes = ($targets | transpose system target | reduce --fold {} {|it, acc|
         let url = $"https://github.com/openai/codex/releases/download/rust-v($version)/codex-package-($it.target).tar.gz"
         let fetched = (do {
@@ -141,6 +152,16 @@ def update-codex-binary [] {
         if ($temporary | path exists) { rm $temporary }
         error make { msg: $"Could not save the Codex binary pin: ($err.msg)" }
     }
+}
+
+# Whether version a (x.y.z) is older than version b.
+def version-older [a: string, b: string] {
+    let x = ($a | split row "." | into int)
+    let y = ($b | split row "." | into int)
+    for i in 0..2 {
+        if ($x | get $i) != ($y | get $i) { return (($x | get $i) < ($y | get $i)) }
+    }
+    false
 }
 
 # Pass the gh token to Nix so GitHub API calls are not rate limited as
